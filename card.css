@@ -1,0 +1,557 @@
+:root {
+  --glass-bg: rgba(12, 18, 38, 0.58);
+  --glass-border: rgba(255, 224, 150, 0.24);
+  --glass-hover: rgba(255, 224, 150, 0.16);
+  --gold: #ffd97d;
+  --gold-bright: #fff0b8;
+  --crimson: #e63946;
+  --text-main: #f8f9ff;
+  --text-muted: rgba(232, 238, 255, 0.78);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #122147 0%, #070d1f 65%, #030610 100%);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  color: var(--text-main);
+  user-select: none;
+}
+
+#card-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#card-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Loading screen */
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at center, #14224a 0%, #050915 100%);
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+#loading.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-icon {
+  font-size: 2.8rem;
+  animation: gentleBob 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(255, 217, 125, 0.65));
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.06); }
+}
+
+#loading p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Open Card Prompt (shown while card is closed) */
+#open-prompt {
+  position: fixed;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+}
+
+#open-prompt.hidden {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.open-cta-btn {
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 140, 0.72);
+  background: linear-gradient(135deg, rgba(196, 28, 48, 0.92), rgba(145, 16, 36, 0.92));
+  color: #fff8e6;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 10px 32px rgba(230, 57, 70, 0.45), 0 0 24px rgba(255, 217, 125, 0.35);
+  animation: pulseGlow 2.2s ease-in-out infinite;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.open-cta-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+
+.open-cta-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 10px 32px rgba(230, 57, 70, 0.45), 0 0 18px rgba(255, 217, 125, 0.3); }
+  50% { box-shadow: 0 12px 38px rgba(230, 57, 70, 0.65), 0 0 34px rgba(255, 217, 125, 0.65); }
+}
+
+.open-sub-hint {
+  font-size: 0.8rem;
+  color: rgba(240, 244, 255, 0.74);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Celebration Greeting Header (shown once the giant tree blooms) */
+#greeting-banner {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  text-align: center;
+  padding: 12px 26px;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+  max-width: min(560px, calc(100vw - 32px));
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -14px);
+  transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease;
+  pointer-events: auto;
+}
+
+#greeting-banner.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.banner-to {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+
+.banner-title {
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  font-weight: 800;
+  background: linear-gradient(90deg, #fff8e6 0%, var(--gold) 50%, #ff9ea8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.banner-msg {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.banner-from {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(255, 226, 150, 0.85);
+}
+
+/* Bottom Celebration Controls */
+#card-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  z-index: 18;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  max-width: calc(100vw - 24px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+}
+
+#card-controls.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-main);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.card-btn:hover {
+  background: var(--glass-hover);
+  border-color: rgba(255, 217, 125, 0.55);
+  transform: translateY(-1px);
+}
+
+.card-btn:active {
+  transform: scale(0.96);
+}
+
+.card-btn.active {
+  background: rgba(255, 217, 125, 0.22);
+  border-color: rgba(255, 217, 125, 0.72);
+  color: var(--gold-bright);
+}
+
+/* Corner link back to 3D forest scene */
+.scene-switch {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 25;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  backdrop-filter: blur(10px);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.scene-switch:hover {
+  color: var(--gold-bright);
+  border-color: rgba(255, 217, 125, 0.5);
+  background: rgba(255, 217, 125, 0.14);
+}
+
+/* Toast feedback */
+#toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  z-index: 40;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(20, 32, 62, 0.88);
+  border: 1px solid rgba(255, 217, 125, 0.55);
+  color: var(--gold-bright);
+  font-size: 0.84rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Personalize / Share Modal */
+#share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 8, 20, 0.72);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+#share-modal.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(20, 31, 62, 0.96), rgba(11, 18, 38, 0.96));
+  border: 1px solid rgba(255, 217, 125, 0.35);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.modal-box h2 {
+  font-size: 1.12rem;
+  color: var(--gold-bright);
+  margin-bottom: 14px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--gold);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #d62839, #a41623);
+  border-color: rgba(255, 217, 125, 0.55);
+  color: #fff8e6;
+  font-weight: 600;
+}
+
+/* Photo input row & thumbnails inside modal */
+.photo-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.photo-input-row input {
+  flex: 1;
+}
+
+.photo-preview-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.photo-thumb {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 217, 125, 0.65);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-thumb button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 18, 30, 0.85);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Polaroid Lightbox when clicking a hanging photo on the 3D tree */
+#photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 9, 22, 0.78);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+#photo-lightbox.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.polaroid-frame {
+  position: relative;
+  width: min(390px, calc(100vw - 36px));
+  padding: 16px 16px 24px;
+  border-radius: 10px;
+  background: linear-gradient(175deg, #fffdf7 0%, #f5ebd4 100%);
+  border: 2px solid #e7c268;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.65), 0 0 32px rgba(255, 217, 125, 0.28);
+  transform: scale(0.92) rotate(-1.5deg);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#photo-lightbox.open .polaroid-frame {
+  transform: scale(1) rotate(-0.8deg);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -13px;
+  right: -13px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd97d;
+  background: #b81d2e;
+  color: #fff8e6;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.polaroid-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #142240;
+  border: 1px solid rgba(190, 150, 70, 0.45);
+}
+
+.polaroid-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(12, 18, 38, 0.62);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-nav.prev { left: 10px; }
+.lightbox-nav.next { right: 10px; }
+.lightbox-nav.hidden { display: none; }
+
+.polaroid-caption {
+  margin-top: 14px;
+  text-align: center;
+  color: #3a261b;
+}
+
+.polaroid-to {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #a61c2d;
+}
+
+.polaroid-msg {
+  margin-top: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #4f3a2c;
+}
+
+@media (max-width: 640px) {
+  #card-controls {
+    border-radius: 20px;
+    bottom: 12px;
+  }
+  .scene-switch {
+    top: auto;
+    bottom: 92px;
+    right: 12px;
+    font-size: 0.72rem;
+  }
+}
