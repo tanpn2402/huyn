@@ -597,10 +597,11 @@
     renderModalPhotoPreview();
   }
 
-  function loadPhotoFromSrc(src, shareableUrl = null) {
+  function loadPhotoFromSrc(src, shareableUrl = null, autoPush = true) {
     return new Promise((resolve) => {
+      const encodedSrc = src.startsWith('data:') ? src : encodeURI(src);
       const img = new Image();
-      if (!src.startsWith('data:')) {
+      if (encodedSrc.startsWith('http://') || encodedSrc.startsWith('https://')) {
         img.crossOrigin = 'anonymous';
       }
       img.onload = () => {
@@ -610,17 +611,32 @@
           cv.height = 512;
           const ctx = cv.getContext('2d');
           drawImageCover(ctx, img, 0, 0, 512, 512);
-          // Test canvas readability (catches rare CORS taint safely)
-          cv.toDataURL('image/jpeg', 0.85);
-          const entry = makePhotoEntryFromCanvas(cv, src, shareableUrl, false);
-          photoEntries.push(entry);
+          let safeDataUrl = encodedSrc;
+          try {
+            safeDataUrl = cv.toDataURL('image/jpeg', 0.88);
+          } catch {
+            // Keep encodedSrc if opened via file://
+          }
+          const tex = new THREE.CanvasTexture(cv);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.needsUpdate = true;
+          const entry = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            src: encodedSrc,
+            shareableUrl,
+            canvas: cv,
+            texture: tex,
+            dataUrl: encodedSrc.startsWith('data:') ? safeDataUrl : encodedSrc,
+            isDefault: false,
+          };
+          if (autoPush) photoEntries.push(entry);
           resolve(entry);
         } catch {
           resolve(null);
         }
       };
       img.onerror = () => resolve(null);
-      img.src = src;
+      img.src = encodedSrc;
     });
   }
 
@@ -680,11 +696,9 @@
     currentLightboxIdx = ((photoIndex % active.length) + active.length) % active.length;
     const entry = active[currentLightboxIdx];
 
-    lightboxImg.src = entry.dataUrl;
-    lightboxTo.textContent = greetingState.to || 'Gửi bạn thân mến';
-    lightboxMsg.textContent = entry.isDefault
-      ? 'Bấm nút "📷 Ảnh người nhận" để gắn ảnh kỷ niệm thật lên thiệp & cây thông!'
-      : greetingState.msg;
+    lightboxImg.src = entry.src || entry.dataUrl;
+    if (lightboxTo) lightboxTo.textContent = '';
+    if (lightboxMsg) lightboxMsg.textContent = active.length > 1 ? `${currentLightboxIdx + 1} / ${active.length}` : '';
 
     const multi = active.length > 1;
     btnLightboxPrev.classList.toggle('hidden', !multi);
@@ -705,7 +719,53 @@
   const insideLeftTex = new THREE.CanvasTexture(insideLeftCanvas);
   insideLeftTex.colorSpace = THREE.SRGBColorSpace;
 
-  // (1) Inside-Left Card Page with Framed Recipient Photo + Holiday Wish!
+  // Helper to draw a golden-trimmed Polaroid photo on the inside-left card page
+  function drawCardPolaroid(ctx, photoEntry, cx, cy, fw, fh, rot, withHolly = false) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+
+    ctx.shadowColor = 'rgba(42, 24, 12, 0.28)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 10;
+
+    ctx.fillStyle = '#fffefb';
+    ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
+
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#d8ae4e';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-fw / 2, -fh / 2, fw, fh);
+
+    const pad = Math.round(fw * 0.068);
+    const imgSize = fw - pad * 2;
+    const imgX = -imgSize / 2;
+    const imgY = -fh / 2 + pad;
+    if (photoEntry && photoEntry.canvas) {
+      ctx.drawImage(photoEntry.canvas, imgX, imgY, imgSize, imgSize);
+    }
+    ctx.strokeStyle = 'rgba(200, 155, 60, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(imgX, imgY, imgSize, imgSize);
+
+    if (withHolly) {
+      ctx.fillStyle = '#1f6f43';
+      ctx.beginPath();
+      ctx.ellipse(-24, -fh / 2 + 2, 24, 11, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(24, -fh / 2 + 2, 24, 11, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d62828';
+      ctx.beginPath();
+      ctx.arc(0, -fh / 2 + 3, 11, 0, Math.PI * 2);
+      ctx.arc(-11, -fh / 2 + 12, 7.5, 0, Math.PI * 2);
+      ctx.arc(11, -fh / 2 + 12, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // (1) Inside-Left Card Page — Pure Photo Collage Showcase (No Greeting Wish Text)
   function renderInsideLeftTexture() {
     const ctx = insideLeftCanvas.getContext('2d');
     const bg = ctx.createLinearGradient(0, 0, 768, 1024);
@@ -727,82 +787,23 @@
     drawCornerFlourish(ctx, 62, 962, 1, -1, '#c89b3c');
     drawCornerFlourish(ctx, 706, 962, -1, -1, '#c89b3c');
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#b01c2e';
-    ctx.font = 'italic 700 48px Georgia, serif';
-    ctx.fillText('Giáng Sinh An Lành', 384, 134);
-
-    // Decorative gold divider
-    ctx.strokeStyle = '#d4a644';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(205, 158);
-    ctx.lineTo(563, 158);
-    ctx.stroke();
-
-    // Tilted Polaroid + Gold Frame for Recipient Photo right on the card page!
-    const activePhotos = getActivePhotos();
-    const leadPhoto = activePhotos[0];
-    ctx.save();
-    ctx.translate(384, 344);
-    ctx.rotate(-0.038);
-
-    // Soft drop shadow behind Polaroid
-    ctx.shadowColor = 'rgba(42, 24, 12, 0.28)';
-    ctx.shadowBlur = 22;
-    ctx.shadowOffsetX = 4;
-    ctx.shadowOffsetY = 10;
-
-    // White Polaroid paper backing
-    const fw = 286;
-    const fh = 322;
-    ctx.fillStyle = '#fffefb';
-    ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
-
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = '#d8ae4e';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(-fw / 2, -fh / 2, fw, fh);
-
-    // Square cropped photo inside frame
-    const imgSize = 248;
-    const imgX = -imgSize / 2;
-    const imgY = -fh / 2 + 19;
-    if (leadPhoto && leadPhoto.canvas) {
-      ctx.drawImage(leadPhoto.canvas, imgX, imgY, imgSize, imgSize);
+    // Subtle festive gold snowflake dots
+    ctx.fillStyle = 'rgba(200, 155, 60, 0.28)';
+    for (let i = 0; i < 28; i++) {
+      ctx.beginPath();
+      ctx.arc(90 + ((i * 113) % 588), 90 + ((i * 179) % 844), 3 + (i % 4), 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(200, 155, 60, 0.65)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(imgX, imgY, imgSize, imgSize);
 
-    // Cute holly sprig & crimson bow pinned at top center of the Polaroid frame
-    ctx.fillStyle = '#1f6f43';
-    ctx.beginPath();
-    ctx.ellipse(-22, -fh / 2 + 2, 22, 10, -0.35, 0, Math.PI * 2);
-    ctx.ellipse(22, -fh / 2 + 2, 22, 10, 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#d62828';
-    ctx.beginPath();
-    ctx.arc(0, -fh / 2 + 3, 10, 0, Math.PI * 2);
-    ctx.arc(-10, -fh / 2 + 11, 7, 0, Math.PI * 2);
-    ctx.arc(10, -fh / 2 + 11, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Recipient name below photo
-    ctx.fillStyle = '#8b1e2d';
-    ctx.font = '700 32px "Segoe UI", sans-serif';
-    ctx.fillText(greetingState.to || 'Gửi bạn thân mến', 384, 570);
-
-    // Message body
-    ctx.fillStyle = '#33241c';
-    ctx.font = '500 28px Georgia, serif';
-    const endY = wrapCanvasText(ctx, greetingState.msg, 384, 626, 560, 44);
-
-    // Sender signature
-    ctx.fillStyle = '#9a6814';
-    ctx.font = 'italic 700 28px Georgia, serif';
-    ctx.fillText(`— ${greetingState.from || 'Gửi trọn yêu thương'}`, 384, Math.min(885, endY + 70));
+    const activePhotos = getActivePhotos();
+    if (activePhotos.length >= 3) {
+      // Three-photo Polaroid collage filling the inside-left page beautifully
+      drawCardPolaroid(ctx, activePhotos[1], 238, 725, 256, 290, -0.11, false);
+      drawCardPolaroid(ctx, activePhotos[2], 530, 718, 256, 290, 0.1, false);
+      drawCardPolaroid(ctx, activePhotos[0], 384, 345, 396, 444, -0.03, true);
+    } else {
+      drawCardPolaroid(ctx, activePhotos[0], 384, 512, 460, 520, -0.03, true);
+    }
 
     insideLeftTex.needsUpdate = true;
   }
@@ -1240,7 +1241,7 @@
     }
   }
 
-  // 6) (2) 6 Hanging 3D Polaroid Photo Ornaments on the Giant Tree (Clickable to Zoom!)
+  // 6) (2) 10 Hanging 3D Polaroid Photo Ornaments on the Giant Tree (Clickable to Zoom!)
   const photoFrameWhiteMat = new THREE.MeshStandardMaterial({ color: 0xfffcf5, roughness: 0.42 });
   const photoFrameBackMat = new THREE.MeshStandardMaterial({ color: 0x8f1426, roughness: 0.55 });
   const photoPlaneGeo = new THREE.PlaneGeometry(0.76, 0.76);
@@ -1249,12 +1250,16 @@
   const photoHookGeo = new THREE.TorusGeometry(0.08, 0.022, 6, 12);
 
   const photoOrnamentSlots = [
-    { py: 3.1, ang: 0.15, tiltZ: -0.07 },
-    { py: 4.55, ang: 1.22, tiltZ: 0.08 },
-    { py: 5.95, ang: 2.28, tiltZ: -0.06 },
-    { py: 3.4, ang: 3.32, tiltZ: 0.07 },
-    { py: 4.9, ang: 4.38, tiltZ: -0.08 },
-    { py: 6.15, ang: 5.42, tiltZ: 0.06 },
+    { py: 2.55, ang: 0.1, tiltZ: -0.07 },
+    { py: 2.85, ang: 1.65, tiltZ: 0.07 },
+    { py: 2.65, ang: 3.2, tiltZ: -0.06 },
+    { py: 2.9, ang: 4.78, tiltZ: 0.08 },
+    { py: 4.35, ang: 0.88, tiltZ: 0.07 },
+    { py: 4.6, ang: 2.42, tiltZ: -0.07 },
+    { py: 4.4, ang: 3.98, tiltZ: 0.06 },
+    { py: 4.65, ang: 5.55, tiltZ: -0.08 },
+    { py: 6.1, ang: 1.5, tiltZ: -0.06 },
+    { py: 6.25, ang: 4.65, tiltZ: 0.07 },
   ];
 
   const initialPhotos = getActivePhotos();
@@ -2258,24 +2263,36 @@
     }
   });
 
-  // Auto-load photos passed via ?photo=url1,url2 or local ./photo.jpg when hosted on HTTP(S)
+  // Auto-load all 10 recipient photos from ./photos/ (or ?photo= query override)
+  const LOCAL_PHOTOS = [
+    './photos/Image.jpeg',
+    './photos/Image (1).jpeg',
+    './photos/Image (2).jpeg',
+    './photos/Image (3).jpeg',
+    './photos/Image (4).jpeg',
+    './photos/Image (5).jpeg',
+    './photos/Image (6).jpeg',
+    './photos/Image (7).jpeg',
+    './photos/Image (8).jpeg',
+    './photos/Image (9).jpeg',
+  ];
+
   (async () => {
     const photoParam = params.get('photo');
-    if (photoParam) {
-      const urls = photoParam
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      let loadedAny = false;
-      for (const u of urls) {
-        const res = await loadPhotoFromSrc(u, u);
-        if (res) loadedAny = true;
-      }
-      if (loadedAny) syncPhotoTexturesToScene();
-    } else if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-      // Silently check if user dropped photo.jpg or photo.png into the project folder
-      const localImg = (await loadPhotoFromSrc('./photo.jpg', null)) || (await loadPhotoFromSrc('./photo.png', null));
-      if (localImg) syncPhotoTexturesToScene();
+    const urlsToLoad = photoParam
+      ? photoParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : LOCAL_PHOTOS;
+
+    const results = await Promise.all(
+      urlsToLoad.map((u) => loadPhotoFromSrc(u, photoParam ? u : null, false))
+    );
+    const valid = results.filter(Boolean);
+    if (valid.length > 0) {
+      valid.forEach((entry) => photoEntries.push(entry));
+      syncPhotoTexturesToScene();
     }
   })();
 
