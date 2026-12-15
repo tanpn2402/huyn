@@ -62,9 +62,9 @@
   }
 
   function syncBannerDom() {
-    bannerToEl.textContent = greetingState.to || 'Gửi bạn thân mến';
-    bannerMsgEl.textContent = greetingState.msg;
-    bannerFromEl.textContent = greetingState.from ? `— ${greetingState.from}` : '';
+    if (bannerToEl) bannerToEl.textContent = greetingState.to || 'Gửi bạn thân mến';
+    if (bannerMsgEl) bannerMsgEl.textContent = greetingState.msg;
+    if (bannerFromEl) bannerFromEl.textContent = greetingState.from ? `— ${greetingState.from}` : '';
   }
   syncBannerDom();
 
@@ -147,8 +147,10 @@
   function setMusic(enabled) {
     if (enabled) ensureAudio();
     musicPlaying = enabled;
-    btnMusic.textContent = musicPlaying ? '🔔 Nhạc Noel' : '🔇 Nhạc Noel';
-    btnMusic.classList.toggle('active', musicPlaying);
+    if (btnMusic) {
+      btnMusic.textContent = musicPlaying ? '🔔 Nhạc Noel' : '🔇 Nhạc Noel';
+      btnMusic.classList.toggle('active', musicPlaying);
+    }
     if (musicTimeout) {
       clearTimeout(musicTimeout);
       musicTimeout = null;
@@ -395,15 +397,11 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe9a8';
     ctx.font = 'italic 700 66px Georgia, "Times New Roman", serif';
-    ctx.fillText('Merry Christmas', 384, 735);
+    ctx.fillText('Merry Christmas', 384, 755);
 
     ctx.fillStyle = '#f5cf6e';
-    ctx.font = '600 30px "Segoe UI", sans-serif';
-    ctx.fillText('★  2 0 2 6  ★', 384, 795);
-
-    ctx.fillStyle = 'rgba(255, 240, 200, 0.85)';
-    ctx.font = '500 24px "Segoe UI", sans-serif';
-    ctx.fillText('THIỆP GIÁNG SINH 3D', 384, 868);
+    ctx.font = '600 32px "Segoe UI", sans-serif';
+    ctx.fillText('★  2 0 2 6  ★', 384, 822);
 
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -2016,8 +2014,8 @@
   function replayCardOpening() {
     stage = 'closed';
     stageTime = 0;
-    greetingBannerEl.classList.remove('visible');
-    controlsBarEl.classList.remove('visible');
+    if (greetingBannerEl) greetingBannerEl.classList.remove('visible');
+    if (controlsBarEl) controlsBarEl.classList.remove('visible');
     openPromptEl.classList.remove('hidden');
 
     // Reset 3D card & tree cleanly
@@ -2110,32 +2108,42 @@
     }
   });
 
-  btnFireworks.addEventListener('click', () => {
-    launchFirework();
-    setTimeout(() => launchFirework(), 260);
-    setTimeout(() => launchFirework(), 540);
-  });
+  if (btnFireworks) {
+    btnFireworks.addEventListener('click', () => {
+      launchFirework();
+      setTimeout(() => launchFirework(), 260);
+      setTimeout(() => launchFirework(), 540);
+    });
+  }
 
-  btnDropGift.addEventListener('click', () => {
-    treePulse = 1.0;
-    for (let i = 0; i < 3; i++) {
-      setTimeout(() => dropGiftFromSanta(), i * 150);
-    }
-    showToast('🎁 Ông già Noel vừa thả thêm quà!');
-  });
+  if (btnDropGift) {
+    btnDropGift.addEventListener('click', () => {
+      treePulse = 1.0;
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => dropGiftFromSanta(), i * 150);
+      }
+      showToast('🎁 Ông già Noel vừa thả thêm quà!');
+    });
+  }
 
-  btnLightMode.addEventListener('click', () => {
-    lightModeIdx = (lightModeIdx + 1) % LIGHT_MODES.length;
-    btnLightMode.textContent = LIGHT_MODES[lightModeIdx].name;
-  });
+  if (btnLightMode) {
+    btnLightMode.addEventListener('click', () => {
+      lightModeIdx = (lightModeIdx + 1) % LIGHT_MODES.length;
+      btnLightMode.textContent = LIGHT_MODES[lightModeIdx].name;
+    });
+  }
 
-  btnMusic.addEventListener('click', () => {
-    setMusic(!musicPlaying);
-  });
+  if (btnMusic) {
+    btnMusic.addEventListener('click', () => {
+      setMusic(!musicPlaying);
+    });
+  }
 
-  btnAddPhoto.addEventListener('click', () => {
-    quickPhotoInput.click();
-  });
+  if (btnAddPhoto) {
+    btnAddPhoto.addEventListener('click', () => {
+      quickPhotoInput.click();
+    });
+  }
 
   quickPhotoInput.addEventListener('change', async (e) => {
     await addPhotosFromFiles(e.target.files);
@@ -2165,21 +2173,25 @@
     if (e.key === 'ArrowRight') openPhotoLightbox(currentLightboxIdx + 1);
   });
 
-  btnReplay.addEventListener('click', () => {
-    replayCardOpening();
-  });
+  if (btnReplay) {
+    btnReplay.addEventListener('click', () => {
+      replayCardOpening();
+    });
+  }
 
   // Personalize / Share Modal
-  btnWriteWish.addEventListener('click', () => {
-    inputTo.value = greetingState.to;
-    inputMsg.value = greetingState.msg;
-    inputFrom.value = greetingState.from;
-    const shareUrls = photoEntries.filter((p) => !p.isDefault && p.shareableUrl).map((p) => p.shareableUrl);
-    inputPhotoUrl.value = shareUrls.join(', ');
-    renderModalPhotoPreview();
-    shareModal.classList.add('open');
-    shareModal.setAttribute('aria-hidden', 'false');
-  });
+  if (btnWriteWish) {
+    btnWriteWish.addEventListener('click', () => {
+      inputTo.value = greetingState.to;
+      inputMsg.value = greetingState.msg;
+      inputFrom.value = greetingState.from;
+      const shareUrls = photoEntries.filter((p) => !p.isDefault && p.shareableUrl).map((p) => p.shareableUrl);
+      inputPhotoUrl.value = shareUrls.join(', ');
+      renderModalPhotoPreview();
+      shareModal.classList.add('open');
+      shareModal.setAttribute('aria-hidden', 'false');
+    });
+  }
 
   btnModalPickPhoto.addEventListener('click', () => {
     quickPhotoInput.click();
@@ -2386,8 +2398,8 @@
         pedestalStage.scale.setScalar(1.0);
         santaSystem.pivot.visible = true;
 
-        greetingBannerEl.classList.add('visible');
-        controlsBarEl.classList.add('visible');
+        if (greetingBannerEl) greetingBannerEl.classList.add('visible');
+        if (controlsBarEl) controlsBarEl.classList.add('visible');
 
         // Celebratory opening firework pair!
         launchFirework(new THREE.Vector3(-7.5, 6.2, -9));
