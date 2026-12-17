@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noel ấm áp bên bé Huỳn</title>
+  <meta name="description" content="Noel ấm áp bên bé Huỳn" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Noel ấm áp bên bé Huỳn" />
+  <meta property="og:description" content="Noel ấm áp bên bé Huỳn" />
+  <meta property="og:url" content="https://tanpn2402.github.io/huyn/archive/noel/" />
+  <meta property="og:image" content="https://tanpn2402.github.io/huyn/photos/Image.jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Noel ấm áp bên bé Huỳn" />
+  <meta name="twitter:description" content="Noel ấm áp bên bé Huỳn" />
+  <meta name="twitter:image" content="https://tanpn2402.github.io/huyn/photos/Image.jpeg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
+  <link rel="stylesheet" href="./card.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading">
+    <div class="loader-icon">🎄</div>
+    <p>Đang gói thiệp Giáng Sinh 3D...</p>
+  </div>
+
+  <div id="card-canvas-wrap"></div>
+
+
+  <div id="open-prompt">
+    <button class="open-cta-btn" id="btn-open-card" type="button">✨ Mở Thiệp Giáng Sinh ✨</button>
+  </div>
+
+  <input id="quick-photo-input" type="file" accept="image/*" multiple hidden />
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Lightbox when clicking a hanging photo ornament on the 3D tree -->
+  <div id="photo-lightbox" aria-hidden="true">
+    <div class="polaroid-frame">
+      <button class="lightbox-close" id="btn-lightbox-close" type="button" aria-label="Đóng">✕</button>
+      <div class="polaroid-img-wrap">
+        <img id="lightbox-img" alt="Ảnh kỷ niệm Giáng Sinh" />
+        <button class="lightbox-nav prev" id="btn-lightbox-prev" type="button" aria-label="Ảnh trước">‹</button>
+        <button class="lightbox-nav next" id="btn-lightbox-next" type="button" aria-label="Ảnh tiếp theo">›</button>
+      </div>
+      <div class="polaroid-caption">
+        <div class="polaroid-to" id="lightbox-to"></div>
+        <div class="polaroid-msg" id="lightbox-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="share-modal" aria-hidden="true">
+    <div class="modal-box">
+      <h2>💌 Tùy chỉnh Thiệp Giáng Sinh</h2>
+      <div class="form-group">
+        <label for="input-to">Gửi tới</label>
+        <input id="input-to" type="text" maxlength="40" placeholder="VD: Anh / Chị / Bạn thân..." />
+      </div>
+      <div class="form-group">
+        <label for="input-msg">Lời chúc Giáng Sinh</label>
+        <textarea id="input-msg" rows="3" maxlength="160" placeholder="Nhập lời chúc thật ấm áp..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="input-from">Người gửi</label>
+        <input id="input-from" type="text" maxlength="40" placeholder="VD: Từ Minh" />
+      </div>
+      <div class="form-group">
+        <label for="input-photo-url">Ảnh người nhận (Link URL hoặc chọn ảnh từ máy — hỗ trợ nhiều ảnh)</label>
+        <div class="photo-input-row">
+          <input id="input-photo-url" type="text" placeholder="Dán link ảnh https://... (nhiều link cách nhau dấu phẩy)" />
+          <button class="card-btn" id="btn-modal-pick-photo" type="button">📁 Chọn ảnh</button>
+        </div>
+        <div class="photo-preview-strip" id="photo-preview-strip"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="card-btn" id="btn-modal-close" type="button">Đóng</button>
+        <button class="card-btn" id="btn-copy-link" type="button">🔗 Copy link thiệp</button>
+        <button class="card-btn btn-primary" id="btn-apply-wish" type="button">✨ Xem thiệp mới</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./card.js"></script>
+</body>
+</html>

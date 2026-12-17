@@ -3,91 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Noel ấm áp bên bé Huỳn</title>
-  <meta name="description" content="Noel ấm áp bên bé Huỳn" />
+  <title>Huỳn Huỳn — Mười Khung Hình, Một Nụ Cười | eMagazine</title>
+  <meta name="description" content="Tuyển tập 10 khoảnh khắc của Huỳn Huỳn — trình bày theo phong cách eMagazine tương tác." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Noel ấm áp bên bé Huỳn" />
-  <meta property="og:description" content="Noel ấm áp bên bé Huỳn" />
+  <meta property="og:title" content="Huỳn Huỳn — Mười Khung Hình, Một Nụ Cười" />
+  <meta property="og:description" content="Tuyển tập 10 khoảnh khắc của Huỳn Huỳn — trình bày theo phong cách eMagazine tương tác." />
   <meta property="og:url" content="https://tanpn2402.github.io/huyn/" />
-  <meta property="og:image" content="https://tanpn2402.github.io/huyn/photos/Image.jpeg" />
+  <meta property="og:image" content="https://tanpn2402.github.io/huyn/assets/01-sen-cuoi.webp" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Noel ấm áp bên bé Huỳn" />
-  <meta name="twitter:description" content="Noel ấm áp bên bé Huỳn" />
-  <meta name="twitter:image" content="https://tanpn2402.github.io/huyn/photos/Image.jpeg" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
-  <link rel="stylesheet" href="./card.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-      }
-    }
-  </script>
+  <meta name="twitter:title" content="Huỳn Huỳn — Mười Khung Hình, Một Nụ Cười" />
+  <meta name="twitter:description" content="Tuyển tập 10 khoảnh khắc của Huỳn Huỳn — trình bày theo phong cách eMagazine tương tác." />
+  <meta name="twitter:image" content="https://tanpn2402.github.io/huyn/assets/01-sen-cuoi.webp" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23070707%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23e8c56e%22>HH</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="loading">
-    <div class="loader-icon">🎄</div>
-    <p>Đang gói thiệp Giáng Sinh 3D...</p>
-  </div>
-
-  <div id="card-canvas-wrap"></div>
-
-
-  <div id="open-prompt">
-    <button class="open-cta-btn" id="btn-open-card" type="button">✨ Mở Thiệp Giáng Sinh ✨</button>
-  </div>
-
-  <input id="quick-photo-input" type="file" accept="image/*" multiple hidden />
-
-  <div id="toast" role="status" aria-live="polite"></div>
-
-  <!-- Lightbox when clicking a hanging photo ornament on the 3D tree -->
-  <div id="photo-lightbox" aria-hidden="true">
-    <div class="polaroid-frame">
-      <button class="lightbox-close" id="btn-lightbox-close" type="button" aria-label="Đóng">✕</button>
-      <div class="polaroid-img-wrap">
-        <img id="lightbox-img" alt="Ảnh kỷ niệm Giáng Sinh" />
-        <button class="lightbox-nav prev" id="btn-lightbox-prev" type="button" aria-label="Ảnh trước">‹</button>
-        <button class="lightbox-nav next" id="btn-lightbox-next" type="button" aria-label="Ảnh tiếp theo">›</button>
-      </div>
-      <div class="polaroid-caption">
-        <div class="polaroid-to" id="lightbox-to"></div>
-        <div class="polaroid-msg" id="lightbox-msg"></div>
-      </div>
+  <!-- Fixed eMagazine Header Bar -->
+  <header class="hh-topbar" id="hhTopbar">
+    <div class="hh-topbar-left">
+      <a href="#top" class="hh-brand" aria-label="Về đầu trang">
+        <span class="hh-brand-badge">HH</span>
+        <span class="hh-brand-name">HUỲN HUỲN</span>
+      </a>
     </div>
-  </div>
+    <div class="hh-topbar-center">
+      <span class="hh-emag-label">eMagazine</span>
+      <span class="hh-emag-sep">·</span>
+      <span class="hh-emag-sub">Tuyển Tập 10 Khung Hình</span>
+    </div>
+    <nav class="hh-topbar-nav" aria-label="Điều hướng nhanh">
+      <a href="#chapters">5 Chương</a>
+      <a href="#moments">10 Khoảnh Khắc</a>
+      <a href="#letter">Lời Nhắn</a>
+    </nav>
+    <div class="hh-scroll-bar" id="hhScrollBar"></div>
+  </header>
 
-  <div id="share-modal" aria-hidden="true">
-    <div class="modal-box">
-      <h2>💌 Tùy chỉnh Thiệp Giáng Sinh</h2>
-      <div class="form-group">
-        <label for="input-to">Gửi tới</label>
-        <input id="input-to" type="text" maxlength="40" placeholder="VD: Anh / Chị / Bạn thân..." />
-      </div>
-      <div class="form-group">
-        <label for="input-msg">Lời chúc Giáng Sinh</label>
-        <textarea id="input-msg" rows="3" maxlength="160" placeholder="Nhập lời chúc thật ấm áp..."></textarea>
-      </div>
-      <div class="form-group">
-        <label for="input-from">Người gửi</label>
-        <input id="input-from" type="text" maxlength="40" placeholder="VD: Từ Minh" />
-      </div>
-      <div class="form-group">
-        <label for="input-photo-url">Ảnh người nhận (Link URL hoặc chọn ảnh từ máy — hỗ trợ nhiều ảnh)</label>
-        <div class="photo-input-row">
-          <input id="input-photo-url" type="text" placeholder="Dán link ảnh https://... (nhiều link cách nhau dấu phẩy)" />
-          <button class="card-btn" id="btn-modal-pick-photo" type="button">📁 Chọn ảnh</button>
+  <main id="top">
+    <!-- =========================================================
+         SECTION 1: STICKY SCROLLYTELLING STAGE
+         Scene 0: 3D Floating Hero
+         Scene 1: Scroll-Scrubbed Canvas 5-Chapter Collages
+         Scene 2: Typewriter Narrative Interlude
+         Scene 3: Five-Spotlight Stage
+         ========================================================= -->
+    <section class="hh-story" id="hhStory" aria-label="Câu chuyện cuộn tương tác">
+      <div class="hh-stage" id="hhStage">
+
+        <!-- SCENE 0: 3D Floating Photo Hero -->
+        <div class="hh-scene hh-s0" id="hhScene0">
+          <div class="hh-fly-layer" id="hhFlyLayer" aria-hidden="true"></div>
+          <div class="hh-s0-vignette" aria-hidden="true"></div>
+
+          <div class="hh-s0-content">
+            <p class="hh-eyebrow hh-reveal-fade" style="--d: 0.05s">
+              TUYỂN TẬP KHOẢNH KHẮC · HUỲN HUỲN
+            </p>
+            <h1 class="hh-hero-title" data-split-chars>
+              <span class="hh-line">MƯỜI KHUNG HÌNH</span>
+              <span class="hh-line hh-gold">MỘT NỤ CƯỜI</span>
+            </h1>
+            <p class="hh-hero-sapo hh-reveal-fade" style="--d: 0.35s">
+              Không cần một dịp nào thật đặc biệt — chỉ là mười lát cắt dịu dàng của
+              <strong>Huỳn Huỳn</strong>, được gom lại như một cuốn tạp chí nhỏ để mở ra bất cứ khi nào muốn mỉm cười.
+            </p>
+            <div class="hh-hero-meta hh-reveal-fade" style="--d: 0.5s">
+              <span>Biên tập &amp; Lưu giữ: Dành riêng cho Huỳn Huỳn</span>
+              <span class="hh-meta-dot">|</span>
+              <span>10 Khung Hình · 05 Chương</span>
+            </div>
+          </div>
+
+          <div class="hh-scroll-cue" id="hhScrollCue">
+            <span>CUỘN ĐỂ XEM</span>
+            <div class="hh-scroll-line"><i></i></div>
+          </div>
         </div>
-        <div class="photo-preview-strip" id="photo-preview-strip"></div>
+
+        <!-- SCENE 1: HTML5 Canvas Scroll-Scrubbed Collages -->
+        <div class="hh-scene hh-s1" id="hhScene1" aria-hidden="true">
+          <canvas class="hh-canvas" id="hhCanvas"></canvas>
+          <div class="hh-s1-hud">
+            <span class="hh-s1-chapter-pill" id="hhCanvasChapter">CHƯƠNG 01 / 05</span>
+          </div>
+        </div>
+
+        <!-- SCENE 2: Typewriter Narrative Interlude -->
+        <div class="hh-scene hh-s2" id="hhScene2">
+          <div class="hh-s2-inner">
+            <span class="hh-eyebrow hh-s2-tag">GÓC NHÌN NHỎ</span>
+            <blockquote class="hh-typewriter" id="hhTypewriter" aria-live="polite">
+              <span id="hhTypeText"></span><span class="hh-cursor" aria-hidden="true"></span>
+            </blockquote>
+          </div>
+
+          <div class="hh-s2-footer">
+            <div class="hh-ticker" aria-hidden="true">
+              <div class="hh-ticker-track">
+                <span>◆ 10 KHUNG HÌNH ĐÁNG NHỚ</span>
+                <span class="hh-gold">◆ 05 GAM MÀU CẢM XÚC</span>
+                <span>◆ MÙA SEN TRẮNG BÊN HỒ</span>
+                <span class="hh-gold">◆ LỤA NGÀ &amp; HÀNG TRÚC VÀNG</span>
+                <span>◆ NON NƯỚC MÂY TRỜI</span>
+                <span class="hh-gold">◆ CHIỀU NẮNG SÂN VƯỜN</span>
+                <span>◆ NHỮNG BUỔI HẸN NHỎ BÌNH YÊN</span>
+                <span>◆ 10 KHUNG HÌNH ĐÁNG NHỚ</span>
+                <span class="hh-gold">◆ 05 GAM MÀU CẢM XÚC</span>
+                <span>◆ MÙA SEN TRẮNG BÊN HỒ</span>
+                <span class="hh-gold">◆ LỤA NGÀ &amp; HÀNG TRÚC VÀNG</span>
+                <span>◆ NON NƯỚC MÂY TRỜI</span>
+                <span class="hh-gold">◆ CHIỀU NẮNG SÂN VƯỜN</span>
+                <span>◆ NHỮNG BUỔI HẸN NHỎ BÌNH YÊN</span>
+              </div>
+            </div>
+            <div class="hh-progress-row">
+              <span class="hh-mono-num">02</span>
+              <span class="hh-progress-track"><i id="hhProg2"></i></span>
+              <span class="hh-mono-num">03</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 3: Five-Spotlight Stage -->
+        <div class="hh-scene hh-s3" id="hhScene3">
+          <div class="hh-s3-watermark" aria-hidden="true">HUỲN HUỲN</div>
+          <div class="hh-spotlights" id="hhSpotlights"></div>
+          <div class="hh-s3-bottom">
+            <p class="hh-s3-quote">
+              Mười bức ảnh, năm sắc thái — từ dịu dàng bên hồ sen đến khoảnh khắc chờ món cực kỳ đáng yêu,
+              tất cả đều chung một điều đẹp nhất: <strong>sự hiện diện của em.</strong>
+            </p>
+            <div class="hh-progress-row">
+              <span class="hh-mono-num">03</span>
+              <span class="hh-progress-track"><i id="hhProg3"></i></span>
+              <span class="hh-mono-num">03</span>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div class="modal-actions">
-        <button class="card-btn" id="btn-modal-close" type="button">Đóng</button>
-        <button class="card-btn" id="btn-copy-link" type="button">🔗 Copy link thiệp</button>
-        <button class="card-btn btn-primary" id="btn-apply-wish" type="button">✨ Xem thiệp mới</button>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: INTERACTIVE ACCORDION SHOWCASE (5 CHAPTERS)
+         ========================================================= -->
+    <section class="hh-deck-section" id="chapters" aria-labelledby="chaptersHeading">
+      <div class="hh-container">
+        <div class="hh-head">
+          <div class="hh-head-left">
+            <p class="hh-eyebrow">HỒ SƠ KHOẢNH KHẮC · 05 CHƯƠNG</p>
+            <h2 class="hh-section-title" id="chaptersHeading">
+              NĂM CHƯƠNG<br /><span class="hh-gold">CỦA HUỲN HUỲN</span>
+            </h2>
+          </div>
+          <div class="hh-head-right">
+            <p class="hh-head-sapo">
+              Mỗi dải ảnh dưới đây là một chương nhỏ — từ <strong>Mùa Sen Trắng</strong> tinh khôi,
+              <strong>Áo Lụa &amp; Trúc Xanh</strong> thanh tao, <strong>Non Nước Mây Trời</strong> khoáng đạt,
+              <strong>Nắng Sân Vườn</strong> an yên đến <strong>Những Buổi Hẹn Nhỏ</strong> đời thường.
+              Chạm vào từng dải để mở rộng và đọc câu chuyện riêng bên trong.
+            </p>
+            <div class="hh-stat-strip" id="hhStats">
+              <div class="hh-stat">
+                <div class="hh-odo" data-odo="05">05</div>
+                <span>Chương nhỏ</span>
+              </div>
+              <div class="hh-stat">
+                <div class="hh-odo" data-odo="10">10</div>
+                <span>Khung hình</span>
+              </div>
+              <div class="hh-stat">
+                <div class="hh-odo" data-odo="01">01</div>
+                <span>Huỳn Huỳn duy nhất</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hh-deck" id="hhDeck" role="tablist" aria-label="Danh sách 5 chương ảnh"></div>
       </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: HIGH-CONTRAST IVORY RADIAL POLAROID WHEEL
+         ("10 KHOẢNH KHẮC ẤN TƯỢNG")
+         ========================================================= -->
+    <section class="hh-wheel-section" id="moments" aria-labelledby="momentsHeading">
+      <div class="hh-wheel-watermark" aria-hidden="true">HUỲN HUỲN</div>
+
+      <div class="hh-wheel-header">
+        <p class="hh-eyebrow hh-eyebrow-dark">BỘ SƯU TẬP ĐẦY ĐỦ · 10 / 10</p>
+        <h2 class="hh-wheel-title" id="momentsHeading">MƯỜI KHOẢNH KHẮC ẤN TƯỢNG</h2>
+        <p class="hh-wheel-sub">
+          Xoay vòng ảnh bằng mũi tên hoặc bấm trực tiếp vào từng tấm Polaroid — chạm tấm ở giữa để xem toàn màn hình.
+        </p>
+      </div>
+
+      <div class="hh-wheel-stage" id="hhWheelStage">
+        <!-- SVG radial spokes & calibrated tick dial -->
+        <svg class="hh-wheel-dial" viewBox="0 0 900 540" aria-hidden="true" id="hhWheelDial"></svg>
+
+        <!-- Polaroid Cards Layer -->
+        <div class="hh-wheel-cards" id="hhWheelCards"></div>
+      </div>
+
+      <div class="hh-wheel-info">
+        <div class="hh-wheel-caption-wrap" id="hhWheelCaptionWrap">
+          <span class="hh-wheel-tag" id="hhWheelTag">01 / 10 · MÙA SEN TRẮNG</span>
+          <h3 class="hh-wheel-photo-title" id="hhWheelPhotoTitle">Nụ cười bên hồ sen trắng</h3>
+          <p class="hh-wheel-photo-desc" id="hhWheelPhotoDesc"></p>
+        </div>
+
+        <div class="hh-wheel-controls">
+          <button type="button" class="hh-wheel-btn" id="hhWheelPrev" aria-label="Ảnh trước">
+            &laquo;
+          </button>
+          <div class="hh-wheel-dots" id="hhWheelDots" role="tablist" aria-label="Chọn khoảnh khắc"></div>
+          <button type="button" class="hh-wheel-btn" id="hhWheelNext" aria-label="Ảnh tiếp theo">
+            &raquo;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: EDITORIAL OUTRO & SEALED NOTE
+         ========================================================= -->
+    <section class="hh-outro" id="letter" aria-labelledby="outroHeading">
+      <div class="hh-outro-inner">
+        <p class="hh-eyebrow">TRANG CUỐI · TẠP CHÍ NHỎ</p>
+        <h2 class="hh-outro-title" id="outroHeading">
+          CẢM ƠN VÌ ĐÃ LUÔN <span class="hh-gold">RẠNG RỠ</span>
+        </h2>
+        <p class="hh-outro-lead">
+          Mười tấm ảnh này chỉ là một phần rất nhỏ — vẫn còn rất nhiều buổi chiều nắng đẹp,
+          nhiều chuyến đi xa và nhiều bàn ăn vui vẻ phía trước chờ được ghi thêm vào trang tiếp theo.
+        </p>
+
+        <div class="hh-outro-actions">
+          <button type="button" class="hh-btn-gold" id="hhToggleNote" aria-expanded="false">
+            MỞ LỜI NHẮN CHO HUỲN HUỲN ✦
+          </button>
+          <a href="#top" class="hh-btn-ghost">↑ XEM LẠI TỪ ĐẦU</a>
+        </div>
+
+        <div class="hh-note-card" id="hhNoteCard" hidden>
+          <div class="hh-note-inner">
+            <span class="hh-note-stamp">GỬI HUỲN HUỲN</span>
+            <p class="hh-note-text">
+              Chẳng nhân ngày lễ hay dịp gì đặc biệt cả — chỉ là hôm nay nhìn lại mấy tấm ảnh của em thấy tấm nào cũng xinh,
+              nên muốn xếp gọn lại vào một nơi thật chỉn chu.
+            </p>
+            <p class="hh-note-text">
+              Mong Huỳn Huỳn lúc nào cũng giữ được nụ cười tươi như ở hồ sen trắng, sự dịu dàng dưới hàng trúc,
+              và cả nét đáng yêu mỗi lần ngồi chờ món ăn. Hy vọng trang nhỏ này làm em vui một chút hôm nay.
+            </p>
+            <div class="hh-note-sign">— Tuyển tập 10 khung hình · Mãi luôn là trang đẹp nhất</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="hh-footer">
+        <span>HUỲN HUỲN · eMAGAZINE EDITION</span>
+        <a href="./archive/" style="color: var(--gold); text-decoration: none;">ARCHIVE (NOEL 3D 🎄) →</a>
+        <span>10 MOMENTS · CURATED COLLECTION</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FULL-SCREEN CHAPTER STORY MODAL (Like AutoPro .zip-ov)
+       ========================================================= -->
+  <div class="hh-modal" id="hhModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="hh-modal-scroll" id="hhModalScroll">
+      <button type="button" class="hh-modal-back" id="hhModalBack">
+        ← QUAY LẠI
+      </button>
+      <div class="hh-modal-counter" id="hhModalCounter" aria-hidden="true">1/2</div>
+
+      <div id="hhModalBody"></div>
     </div>
   </div>
 
-  <script defer src="./card.js"></script>
+  <!-- =========================================================
+       FULL-RESOLUTION PHOTO LIGHTBOX (For Polaroid Wheel)
+       ========================================================= -->
+  <div class="hh-lightbox" id="hhLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" class="hh-lb-close" id="hhLbClose" aria-label="Đóng ảnh">&times;</button>
+    <button type="button" class="hh-lb-nav hh-lb-prev" id="hhLbPrev" aria-label="Ảnh trước">&#8249;</button>
+    <figure class="hh-lb-figure">
+      <img id="hhLbImg" src="" alt="" />
+      <figcaption class="hh-lb-caption">
+        <span class="hh-lb-tag" id="hhLbTag"></span>
+        <strong id="hhLbTitle"></strong>
+        <p id="hhLbDesc"></p>
+      </figcaption>
+    </figure>
+    <button type="button" class="hh-lb-nav hh-lb-next" id="hhLbNext" aria-label="Ảnh tiếp theo">&#8250;</button>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

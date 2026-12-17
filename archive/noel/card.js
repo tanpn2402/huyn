@@ -2263,18 +2263,18 @@
     }
   });
 
-  // Auto-load all 10 recipient photos from ./photos/ (or ?photo= query override)
+  // Auto-load all 10 recipient photos from ../../photos/ (or ?photo= query override)
   const LOCAL_PHOTOS = [
-    './photos/Image.jpeg',
-    './photos/Image (1).jpeg',
-    './photos/Image (2).jpeg',
-    './photos/Image (3).jpeg',
-    './photos/Image (4).jpeg',
-    './photos/Image (5).jpeg',
-    './photos/Image (6).jpeg',
-    './photos/Image (7).jpeg',
-    './photos/Image (8).jpeg',
-    './photos/Image (9).jpeg',
+    '../../photos/Image.jpeg',
+    '../../photos/Image (1).jpeg',
+    '../../photos/Image (2).jpeg',
+    '../../photos/Image (3).jpeg',
+    '../../photos/Image (4).jpeg',
+    '../../photos/Image (5).jpeg',
+    '../../photos/Image (6).jpeg',
+    '../../photos/Image (7).jpeg',
+    '../../photos/Image (8).jpeg',
+    '../../photos/Image (9).jpeg',
   ];
 
   (async () => {
